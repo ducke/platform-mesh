@@ -174,6 +174,8 @@ func TestIDPSubroutine_Initialize(t *testing.T) {
 						assert.Equal(t, "kubectl", idp.Spec.Clients[1].ClientName)
 						assert.Equal(t, pmkeycloakv1alpha1.IdentityProviderClientTypePublic, idp.Spec.Clients[1].ClientType)
 						assert.Equal(t, []string{"http://localhost:8000", "http://localhost:18000"}, idp.Spec.Clients[1].RedirectURIs)
+						assert.False(t, idp.Spec.Clients[0].DeviceAuthorizationGrant, "the portal client never gets the device grant")
+						assert.True(t, idp.Spec.Clients[1].DeviceAuthorizationGrant, "the kubectl client follows --idp-kubectl-client-device-authorization-grant")
 						idp.Status.Conditions = []metav1.Condition{{Type: "Ready", Status: metav1.ConditionTrue}}
 						return nil
 					}).Once()
@@ -562,6 +564,7 @@ func TestIDPSubroutine_Initialize(t *testing.T) {
 			require.NoError(t, cfg.FeatureGates.Set("LegacyAPIs=false"))
 			cfg.IDP.AdditionalRedirectURLs = []string{}
 			cfg.IDP.KubectlClientRedirectURLs = []string{"http://localhost:8000", "http://localhost:18000"}
+			cfg.IDP.KubectlClientDeviceAuthorizationGrant = true
 			cfg.BaseDomain = "example.com"
 			subroutine, err := NewIDPSubroutine(nil, mgr, kcpHelper, cfg)
 			require.NoError(t, err)
@@ -756,4 +759,20 @@ func TestIDPSubroutine_patchAccountInfoPublishesDomainCA(t *testing.T) {
 			}, got.Spec.OIDC)
 		})
 	}
+}
+
+// TestEnsureClientUpdatesDeviceAuthorizationGrant: switching the device grant
+// on or off reaches organizations whose kubectl client already exists.
+func TestEnsureClientUpdatesDeviceAuthorizationGrant(t *testing.T) {
+	existing := []pmkeycloakv1alpha1.IdentityProviderClientConfig{{ClientName: kubectlClientName}}
+
+	updated := ensureClient(existing, pmkeycloakv1alpha1.IdentityProviderClientConfig{
+		ClientName:               kubectlClientName,
+		DeviceAuthorizationGrant: true,
+	})
+	require.Len(t, updated, 1)
+	assert.True(t, updated[0].DeviceAuthorizationGrant)
+
+	updated = ensureClient(updated, pmkeycloakv1alpha1.IdentityProviderClientConfig{ClientName: kubectlClientName})
+	assert.False(t, updated[0].DeviceAuthorizationGrant)
 }

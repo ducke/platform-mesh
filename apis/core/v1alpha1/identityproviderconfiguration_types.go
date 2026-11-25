@@ -37,6 +37,9 @@ type IdentityProviderClientConfig struct {
 	RedirectURIs           []string                   `json:"redirectUris"`
 	PostLogoutRedirectURIs []string                   `json:"postLogoutRedirectUris,omitempty"`
 	SecretRef              corev1.SecretReference     `json:"secretRef,omitempty"`
+	// DeviceAuthorizationGrant mirrors keycloak.platform-mesh.io/v1alpha1.
+	// +optional
+	DeviceAuthorizationGrant bool `json:"deviceAuthorizationGrant,omitempty"`
 }
 
 // IdentityProviderConfigurationSpec defines the desired state of IdentityProviderConfiguration

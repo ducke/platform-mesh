@@ -37,6 +37,11 @@ type IdentityProviderClientConfig struct {
 	RedirectURIs           []string                   `json:"redirectUris"`
 	PostLogoutRedirectURIs []string                   `json:"postLogoutRedirectUris,omitempty"`
 	SecretRef              corev1.SecretReference     `json:"secretRef,omitempty"`
+	// DeviceAuthorizationGrant also allows the OAuth 2.0 device authorization
+	// grant (RFC 8628) for this client, for logins from places that cannot
+	// receive a redirect, such as a terminal in a browser-based workshop.
+	// +optional
+	DeviceAuthorizationGrant bool `json:"deviceAuthorizationGrant,omitempty"`
 }
 
 // IdentityProviderConfigurationSpec defines the desired state of IdentityProviderConfiguration

@@ -68,6 +68,9 @@ spec:
                       - confidential
                       - public
                       type: string
+                    deviceAuthorizationGrant:
+                      description: DeviceAuthorizationGrant mirrors keycloak.platform-mesh.io/v1alpha1.
+                      type: boolean
                     postLogoutRedirectUris:
                       items:
                         type: string

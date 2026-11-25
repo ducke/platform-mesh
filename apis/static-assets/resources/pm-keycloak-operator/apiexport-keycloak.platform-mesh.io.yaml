@@ -20,7 +20,7 @@ spec:
   resources:
   - group: keycloak.platform-mesh.io
     name: identityproviderconfigurations
-    schema: v261111-12b5dfe4.identityproviderconfigurations.keycloak.platform-mesh.io
+    schema: v261125-2d563683.identityproviderconfigurations.keycloak.platform-mesh.io
     storage:
       crd: {}
   - group: keycloak.platform-mesh.io

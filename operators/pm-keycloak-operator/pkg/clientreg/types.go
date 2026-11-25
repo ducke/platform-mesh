@@ -66,4 +66,6 @@ const (
 	GrantTypeRefreshToken      = "refresh_token"
 	GrantTypeClientCredentials = "client_credentials"
 	GrantTypeImplicit          = "implicit"
+	// GrantTypeDeviceCode is the device authorization grant (RFC 8628).
+	GrantTypeDeviceCode = "urn:ietf:params:oauth:grant-type:device_code"
 )

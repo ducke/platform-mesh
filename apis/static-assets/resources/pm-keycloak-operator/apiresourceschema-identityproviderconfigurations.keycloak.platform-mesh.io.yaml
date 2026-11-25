@@ -15,7 +15,7 @@
 apiVersion: apis.kcp.io/v1alpha1
 kind: APIResourceSchema
 metadata:
-  name: v261111-12b5dfe4.identityproviderconfigurations.keycloak.platform-mesh.io
+  name: v261125-2d563683.identityproviderconfigurations.keycloak.platform-mesh.io
 spec:
   group: keycloak.platform-mesh.io
   names:
@@ -60,6 +60,12 @@ spec:
                     - confidential
                     - public
                     type: string
+                  deviceAuthorizationGrant:
+                    description: |-
+                      DeviceAuthorizationGrant also allows the OAuth 2.0 device authorization
+                      grant (RFC 8628) for this client, for logins from places that cannot
+                      receive a redirect, such as a terminal in a browser-based workshop.
+                    type: boolean
                   postLogoutRedirectUris:
                     items:
                       type: string

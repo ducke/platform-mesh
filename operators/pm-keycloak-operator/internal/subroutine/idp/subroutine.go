@@ -422,10 +422,15 @@ func (s *subroutine) registerOrUpdateClient(ctx context.Context, ipc *pmkeycloak
 		authMethod = clientreg.TokenEndpointAuthMethodNone
 	}
 
+	grantTypes := []string{clientreg.GrantTypeAuthorizationCode, clientreg.GrantTypeRefreshToken}
+	if clientConfig.DeviceAuthorizationGrant {
+		grantTypes = append(grantTypes, clientreg.GrantTypeDeviceCode)
+	}
+
 	metadata := clientreg.ClientMetadata{
 		ClientName:              clientConfig.ClientName,
 		RedirectURIs:            clientConfig.RedirectURIs,
-		GrantTypes:              []string{clientreg.GrantTypeAuthorizationCode, clientreg.GrantTypeRefreshToken},
+		GrantTypes:              grantTypes,
 		TokenEndpointAuthMethod: authMethod,
 		PostLogoutRedirectURIs:  clientConfig.PostLogoutRedirectURIs,
 	}

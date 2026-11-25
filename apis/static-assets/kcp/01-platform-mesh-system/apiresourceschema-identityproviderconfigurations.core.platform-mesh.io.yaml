@@ -15,7 +15,7 @@
 apiVersion: apis.kcp.io/v1alpha1
 kind: APIResourceSchema
 metadata:
-  name: v261110-3fc0b5de.identityproviderconfigurations.core.platform-mesh.io
+  name: v261125-2f361a3a.identityproviderconfigurations.core.platform-mesh.io
 spec:
   group: core.platform-mesh.io
   names:
@@ -65,6 +65,9 @@ spec:
                     - confidential
                     - public
                     type: string
+                  deviceAuthorizationGrant:
+                    description: DeviceAuthorizationGrant mirrors keycloak.platform-mesh.io/v1alpha1.
+                    type: boolean
                   postLogoutRedirectUris:
                     items:
                       type: string

@@ -62,11 +62,12 @@ func identityProviderConfigurationToCurrent(in *pmcorev1alpha1.IdentityProviderC
 	out.TypeMeta.Kind = "IdentityProviderConfiguration"
 	for _, c := range in.Spec.Clients {
 		out.Spec.Clients = append(out.Spec.Clients, pmkeycloakv1alpha1.IdentityProviderClientConfig{
-			ClientType:             pmkeycloakv1alpha1.IdentityProviderClientType(c.ClientType),
-			ClientName:             c.ClientName,
-			RedirectURIs:           append([]string(nil), c.RedirectURIs...),
-			PostLogoutRedirectURIs: append([]string(nil), c.PostLogoutRedirectURIs...),
-			SecretRef:              c.SecretRef,
+			ClientType:               pmkeycloakv1alpha1.IdentityProviderClientType(c.ClientType),
+			ClientName:               c.ClientName,
+			RedirectURIs:             append([]string(nil), c.RedirectURIs...),
+			PostLogoutRedirectURIs:   append([]string(nil), c.PostLogoutRedirectURIs...),
+			SecretRef:                c.SecretRef,
+			DeviceAuthorizationGrant: c.DeviceAuthorizationGrant,
 		})
 	}
 	if in.Status.ManagedClients != nil {
@@ -96,11 +97,12 @@ func IdentityProviderConfigurationSpecFromCurrent(in pmkeycloakv1alpha1.Identity
 	out := pmcorev1alpha1.IdentityProviderConfigurationSpec{RegistrationAllowed: in.RegistrationAllowed}
 	for _, c := range in.Clients {
 		out.Clients = append(out.Clients, pmcorev1alpha1.IdentityProviderClientConfig{
-			ClientType:             pmcorev1alpha1.IdentityProviderClientType(c.ClientType),
-			ClientName:             c.ClientName,
-			RedirectURIs:           append([]string(nil), c.RedirectURIs...),
-			PostLogoutRedirectURIs: append([]string(nil), c.PostLogoutRedirectURIs...),
-			SecretRef:              c.SecretRef,
+			ClientType:               pmcorev1alpha1.IdentityProviderClientType(c.ClientType),
+			ClientName:               c.ClientName,
+			RedirectURIs:             append([]string(nil), c.RedirectURIs...),
+			PostLogoutRedirectURIs:   append([]string(nil), c.PostLogoutRedirectURIs...),
+			SecretRef:                c.SecretRef,
+			DeviceAuthorizationGrant: c.DeviceAuthorizationGrant,
 		})
 	}
 	return out

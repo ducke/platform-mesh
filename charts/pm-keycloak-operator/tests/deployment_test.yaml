@@ -127,3 +127,22 @@ tests:
         path: data["config.yaml"]
         pattern: 'keycloakBaseURL: "https://example\.com:8443/keycloak"'
     template: init-container-config.yaml
+  - it: allows the device flow on the kubectl client when enabled
+    set:
+      idp:
+        kubectlClientDeviceAuthorizationGrant: true
+    templates:
+      - deployment.yaml
+      - initializer-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --idp-kubectl-client-device-authorization-grant
+  - it: leaves the device flow off by default
+    templates:
+      - deployment.yaml
+      - initializer-deployment.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --idp-kubectl-client-device-authorization-grant

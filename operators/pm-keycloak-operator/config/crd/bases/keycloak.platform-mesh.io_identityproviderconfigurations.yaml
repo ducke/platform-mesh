@@ -63,6 +63,12 @@ spec:
                       - confidential
                       - public
                       type: string
+                    deviceAuthorizationGrant:
+                      description: |-
+                        DeviceAuthorizationGrant also allows the OAuth 2.0 device authorization
+                        grant (RFC 8628) for this client, for logins from places that cannot
+                        receive a redirect, such as a terminal in a browser-based workshop.
+                      type: boolean
                     postLogoutRedirectUris:
                       items:
                         type: string

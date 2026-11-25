@@ -48,6 +48,9 @@ spec:
           {{- with .Values.idp.additionalRedirectUrls }}
           - --idp-additional-redirect-urls={{ join "," . }}
           {{- end }}
+          {{- if .Values.idp.kubectlClientDeviceAuthorizationGrant }}
+          - --idp-kubectl-client-device-authorization-grant
+          {{- end }}
           {{- if .Values.idp.registrationAllowed }}
           - --idp-registration-allowed
           {{- end }}

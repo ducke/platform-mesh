@@ -81,6 +81,9 @@ type IDPConfig struct {
 
 	AdditionalRedirectURLs    []string
 	KubectlClientRedirectURLs []string
+	// KubectlClientDeviceAuthorizationGrant also allows the device
+	// authorization grant (RFC 8628) on each organization's kubectl client.
+	KubectlClientDeviceAuthorizationGrant bool
 
 	AccessTokenLifespan int
 	RegistrationAllowed bool
@@ -175,6 +178,7 @@ func (c *Config) AddFlags(fs *pflag.FlagSet) {
 	fs.StringVar(&c.IDP.SMTPPassword, "idp-smtp-password", c.IDP.SMTPPassword, "Set SMTP password")
 	fs.StringSliceVar(&c.IDP.AdditionalRedirectURLs, "idp-additional-redirect-urls", c.IDP.AdditionalRedirectURLs, "Additional redirect URLs for Keycloak clients")
 	fs.StringSliceVar(&c.IDP.KubectlClientRedirectURLs, "idp-kubectl-client-redirect-urls", c.IDP.KubectlClientRedirectURLs, "Redirect URLs for the kubectl Keycloak client")
+	fs.BoolVar(&c.IDP.KubectlClientDeviceAuthorizationGrant, "idp-kubectl-client-device-authorization-grant", c.IDP.KubectlClientDeviceAuthorizationGrant, "Also allow the device authorization grant (RFC 8628) on the kubectl Keycloak client, for logins from terminals that cannot receive a redirect")
 	fs.IntVar(&c.IDP.AccessTokenLifespan, "idp-access-token-lifespan", c.IDP.AccessTokenLifespan, "Keycloak access token lifespan in seconds")
 	fs.BoolVar(&c.IDP.RegistrationAllowed, "idp-registration-allowed", c.IDP.RegistrationAllowed, "Enable Keycloak self-registration")
 	fs.StringVar(&c.Keycloak.BaseURL, "keycloak-base-url", c.Keycloak.BaseURL, "Set Keycloak base URL")

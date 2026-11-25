@@ -21,7 +21,7 @@ spec:
   resources:
   - group: core.platform-mesh.io
     name: identityproviderconfigurations
-    schema: v261110-3fc0b5de.identityproviderconfigurations.core.platform-mesh.io
+    schema: v261125-2f361a3a.identityproviderconfigurations.core.platform-mesh.io
     storage:
       crd: {}
   - group: core.platform-mesh.io

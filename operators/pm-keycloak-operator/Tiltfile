@@ -23,7 +23,15 @@ COMPONENT = component(
         path="operators/pm-keycloak-operator",
         # No SMTP on kind: invited users get the default password "password" (temporary,
         # changed at first login) and may log in before verifying their e-mail.
-        overrides={"idp": {"setDefaultPassword": True, "allowUnverifiedEmails": True}},
+        # The kubectl client also allows the device flow, for terminals without a
+        # reachable redirect.
+        overrides={
+            "idp": {
+                "setDefaultPassword": True,
+                "allowUnverifiedEmails": True,
+                "kubectlClientDeviceAuthorizationGrant": True,
+            }
+        },
         workloads=[
             "pm-keycloak-operator",
             "pm-keycloak-operator-initializer",

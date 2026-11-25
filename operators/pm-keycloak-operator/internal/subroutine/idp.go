@@ -70,6 +70,7 @@ func NewIDPSubroutine(runtimeClient ctrlruntimeclient.Client, mgr mcmanager.Mana
 		kcpClientGetter:           kcpClientGetter,
 		additionalRedirectURLs:    cfg.IDP.AdditionalRedirectURLs,
 		kubectlClientRedirectURLs: cfg.IDP.KubectlClientRedirectURLs,
+		kubectlClientDeviceGrant:  cfg.IDP.KubectlClientDeviceAuthorizationGrant,
 		baseDomain:                cfg.BaseDomain,
 		registrationAllowed:       cfg.IDP.RegistrationAllowed,
 		legacyTwin:                cfg.FeatureEnabled(features.LegacyAPIs),
@@ -92,6 +93,7 @@ type IDPSubroutine struct {
 	kcpClientGetter           iclient.KCPClientGetter
 	additionalRedirectURLs    []string
 	kubectlClientRedirectURLs []string
+	kubectlClientDeviceGrant  bool
 	baseDomain                string
 	registrationAllowed       bool
 	// legacyTwin also maintains the deprecated core.platform-mesh.io
@@ -152,9 +154,10 @@ func (i *IDPSubroutine) reconcile(ctx context.Context, obj ctrlruntimeclient.Obj
 			},
 		},
 		{
-			ClientName:   kubectlClientName,
-			ClientType:   pmkeycloakv1alpha1.IdentityProviderClientTypePublic,
-			RedirectURIs: i.kubectlClientRedirectURLs,
+			ClientName:               kubectlClientName,
+			ClientType:               pmkeycloakv1alpha1.IdentityProviderClientTypePublic,
+			RedirectURIs:             i.kubectlClientRedirectURLs,
+			DeviceAuthorizationGrant: i.kubectlClientDeviceGrant,
 			SecretRef: corev1.SecretReference{
 				Name:      fmt.Sprintf("portal-client-secret-%s-%s", workspaceName, kubectlClientName),
 				Namespace: secretNamespace,
@@ -337,6 +340,7 @@ func ensureClient(existing []pmkeycloakv1alpha1.IdentityProviderClientConfig, de
 		existing[idx].RedirectURIs = desired.RedirectURIs
 		existing[idx].PostLogoutRedirectURIs = desired.PostLogoutRedirectURIs
 		existing[idx].SecretRef = desired.SecretRef
+		existing[idx].DeviceAuthorizationGrant = desired.DeviceAuthorizationGrant
 		return existing
 	}
 

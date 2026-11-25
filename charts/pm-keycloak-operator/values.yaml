@@ -83,6 +83,8 @@ idp:
     fromAddress: ""
   # -- Additional redirect URLs to allow for OAuth clients (e.g. for local development callbacks)
   additionalRedirectUrls: []
+  # -- Also allow the device authorization grant (RFC 8628) on each organization's kubectl client, for logins from terminals that cannot receive a redirect (e.g. a terminal in a browser-based workshop)
+  kubectlClientDeviceAuthorizationGrant: false
   # -- (Development only) Allow self-registration of new users via IDP. Must be false in production.
   registrationAllowed: false
   # -- (Development only) Allow login without email verification. Must be false in production.

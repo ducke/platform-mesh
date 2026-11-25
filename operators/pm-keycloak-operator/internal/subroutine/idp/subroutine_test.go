@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -1356,4 +1357,85 @@ func TestProcessRefreshesStaleRegistrationClientURI(t *testing.T) {
 		srv.URL+"/realms/test-realm/clients-registrations/openid-connect/existing-client-id",
 		idpObj.Status.ManagedClients["test-realm"].RegistrationClientURI,
 	)
+}
+
+// TestProcessRegistersDeviceAuthorizationGrant: a client with
+// DeviceAuthorizationGrant is registered with the device code grant type
+// (RFC 8628), so a terminal without a reachable redirect URI can log in; other
+// clients keep authorization code and refresh token only.
+func TestProcessRegistersDeviceAuthorizationGrant(t *testing.T) {
+	const deviceCode = "urn:ietf:params:oauth:grant-type:device_code"
+
+	for _, tc := range []struct {
+		desc       string
+		enabled    bool
+		wantDevice bool
+	}{
+		{desc: "enabled", enabled: true, wantDevice: true},
+		{desc: "disabled", enabled: false, wantDevice: false},
+	} {
+		t.Run(tc.desc, func(t *testing.T) {
+			mux := http.NewServeMux()
+			srv := httptest.NewServer(mux)
+			defer srv.Close()
+
+			configureOIDCProvider(t, mux, srv.URL)
+			ctx := context.WithValue(context.Background(), oauth2.HTTPClient, srv.Client())
+
+			mux.HandleFunc("POST /admin/realms", func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusCreated)
+			})
+			mux.HandleFunc("GET /admin/realms/test-realm/clients", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode([]map[string]any{})
+			})
+			mux.HandleFunc("POST /admin/realms/test-realm/clients-initial-access", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]string{"token": "initial-access-token"})
+			})
+			var grantTypes []string
+			mux.HandleFunc("POST /realms/test-realm/clients-registrations/openid-connect", func(w http.ResponseWriter, r *http.Request) {
+				var body struct {
+					GrantTypes []string `json:"grant_types"`
+				}
+				assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+				grantTypes = body.GrantTypes
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				_ = json.NewEncoder(w).Encode(map[string]string{
+					"client_id":                 "kubectl-client-id",
+					"registration_access_token": "registration-token",
+					"registration_client_uri":   srv.URL + "/realms/test-realm/clients-registrations/openid-connect/kubectl-client-id",
+				})
+			})
+
+			idpObj := &pmkeycloakv1alpha1.IdentityProviderConfiguration{
+				ObjectMeta: metav1.ObjectMeta{Name: "test-realm"},
+				Spec: pmkeycloakv1alpha1.IdentityProviderConfigurationSpec{
+					Clients: []pmkeycloakv1alpha1.IdentityProviderClientConfig{{
+						ClientName:               "kubectl",
+						ClientType:               pmkeycloakv1alpha1.IdentityProviderClientTypePublic,
+						RedirectURIs:             []string{"http://localhost:8000"},
+						DeviceAuthorizationGrant: tc.enabled,
+						SecretRef:                corev1.SecretReference{Name: "portal-client-secret-test-realm-kubectl", Namespace: "default"},
+					}},
+				},
+			}
+
+			orgsClient := mocks.NewMockClient(t)
+			orgsClient.EXPECT().Create(mock.Anything, mock.Anything).Return(nil).Maybe()
+			orgsClient.EXPECT().Update(mock.Anything, mock.Anything).Return(nil).Maybe()
+			orgsClient.EXPECT().Get(mock.Anything, mock.Anything, mock.Anything).Return(apierrors.NewNotFound(schema.GroupResource{Resource: "secrets"}, "portal-client-secret-test-realm-kubectl")).Maybe()
+
+			mgr, _, _ := setupManagerAndCluster(t, orgsClient, idpObj.DeepCopy())
+
+			s, err := idp.New(ctx, getTestConfig(nil, srv.URL), mgr, iclient.NewManagerKCPClientGetter(mgr, nil))
+			assert.NoError(t, err)
+
+			_, opErr := s.Process(testlogger.New().WithContext(ctx), idpObj)
+			assert.Nil(t, opErr)
+			assert.Contains(t, grantTypes, "authorization_code")
+			assert.Equal(t, tc.wantDevice, slices.Contains(grantTypes, deviceCode), "grant types %v", grantTypes)
+		})
+	}
 }

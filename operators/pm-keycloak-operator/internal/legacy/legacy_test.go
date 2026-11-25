@@ -173,3 +173,26 @@ func TestSubroutine_Migrated(t *testing.T) {
 	assert.Nil(t, inner.seen, "a migrated legacy object is neither processed nor finalized")
 	assert.NotEmpty(t, sub.Finalizers(obj), "finalizers are still reported so the lifecycle removes them")
 }
+
+// TestIdentityProviderConfigurationConversionKeepsDeviceAuthorizationGrant:
+// the deprecated twin carries the device grant both ways. Without it, the
+// twin's reconciler registers the kubectl client without the grant and the
+// current one with it, and both keep re-registering the client.
+//
+//nolint:staticcheck // legacy kind served on purpose
+func TestIdentityProviderConfigurationConversionKeepsDeviceAuthorizationGrant(t *testing.T) {
+	current := pmkeycloakv1alpha1.IdentityProviderConfigurationSpec{
+		Clients: []pmkeycloakv1alpha1.IdentityProviderClientConfig{
+			{ClientName: "kubectl", DeviceAuthorizationGrant: true},
+			{ClientName: "portal"},
+		},
+	}
+
+	legacy := &pmcorev1alpha1.IdentityProviderConfiguration{Spec: IdentityProviderConfigurationSpecFromCurrent(current)}
+	require.Len(t, legacy.Spec.Clients, 2)
+	assert.True(t, legacy.Spec.Clients[0].DeviceAuthorizationGrant)
+	assert.False(t, legacy.Spec.Clients[1].DeviceAuthorizationGrant)
+
+	back := identityProviderConfigurationToCurrent(legacy)
+	assert.Equal(t, current.Clients, back.Spec.Clients)
+}

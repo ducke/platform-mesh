@@ -24,6 +24,7 @@ Manages the Keycloak identity provider of a Platform Mesh installation (keycloak
 | hostAliases.enabled | bool | `false` |  |
 | idp.additionalRedirectUrls | list | `[]` | Additional redirect URLs to allow for OAuth clients (e.g. for local development callbacks) |
 | idp.allowUnverifiedEmails | Development only | `false` | Allow login without email verification. Must be false in production. |
+| idp.kubectlClientDeviceAuthorizationGrant | bool | `false` | Also allow the device authorization grant (RFC 8628) on each organization's kubectl client, for logins from terminals that cannot receive a redirect (e.g. a terminal in a browser-based workshop) |
 | idp.registrationAllowed | Development only | `false` | Allow self-registration of new users via IDP. Must be false in production. |
 | idp.setDefaultPassword | Development only | `false` | Set a default password for new users. Must be false in production. |
 | idp.smtp.fromAddress | string | `""` | Email address used as the sender for IDP notifications |
